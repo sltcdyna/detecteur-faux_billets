@@ -1,0 +1,305 @@
+{
+  "authors": [
+    {
+      "name": "Dyna Bezzaou",
+      "student_number": "82608924"
+    },
+    {
+      "name": "Melissa Bali",
+      "student_number": "82504825"
+    }
+  ],
+  "exploration": {
+    "n_observations": 1372,
+    "n_variables": 5,
+    "features": [
+      "variance",
+      "skewness",
+      "curtosis",
+      "entropy"
+    ],
+    "missing_values": 0,
+    "class_counts": {
+      "0": 762,
+      "1": 610
+    },
+    "class_proportions": {
+      "0": 0.5553935860058309,
+      "1": 0.4446064139941691
+    },
+    "descriptive_statistics": {
+      "variance": {
+        "count": 1372.0,
+        "mean": 0.433735,
+        "std": 2.842763,
+        "min": -7.0421,
+        "25%": -1.773,
+        "50%": 0.49618,
+        "75%": 2.821475,
+        "max": 6.8248
+      },
+      "skewness": {
+        "count": 1372.0,
+        "mean": 1.922353,
+        "std": 5.869047,
+        "min": -13.7731,
+        "25%": -1.7082,
+        "50%": 2.31965,
+        "75%": 6.814625,
+        "max": 12.9516
+      },
+      "curtosis": {
+        "count": 1372.0,
+        "mean": 1.397627,
+        "std": 4.31003,
+        "min": -5.2861,
+        "25%": -1.574975,
+        "50%": 0.61663,
+        "75%": 3.17925,
+        "max": 17.9274
+      },
+      "entropy": {
+        "count": 1372.0,
+        "mean": -1.191657,
+        "std": 2.101013,
+        "min": -8.5482,
+        "25%": -2.41345,
+        "50%": -0.58665,
+        "75%": 0.39481,
+        "max": 2.4495
+      }
+    }
+  },
+  "split": {
+    "n_train": 1097,
+    "n_test": 275,
+    "X_train_shape": [
+      1097,
+      4
+    ],
+    "X_test_shape": [
+      275,
+      4
+    ],
+    "y_train_shape": [
+      1097
+    ],
+    "y_test_shape": [
+      275
+    ],
+    "test_size": 0.2,
+    "random_state": 42,
+    "scaler_mean": [
+      0.4634819657247039,
+      1.8727844243547878,
+      1.4092172411941681,
+      -1.2137030232452155
+    ],
+    "scaler_scale": [
+      2.8394642909990355,
+      5.904588124498377,
+      4.355318181802241,
+      2.110531725019545
+    ]
+  },
+  "epochs_manual": 1000,
+  "experiments": [
+    [
+      4,
+      0.01
+    ],
+    [
+      8,
+      0.01
+    ],
+    [
+      16,
+      0.01
+    ],
+    [
+      8,
+      0.1
+    ],
+    [
+      16,
+      0.1
+    ]
+  ],
+  "results": [
+    {
+      "accuracy": 0.7454545454545455,
+      "precision": 0.7888888888888889,
+      "recall": 0.5819672131147541,
+      "f1": 0.6698113207547169,
+      "confusion_matrix": [
+        [
+          134,
+          19
+        ],
+        [
+          51,
+          71
+        ]
+      ],
+      "error_rate": 0.2545454545454545,
+      "model": "MLP manuel",
+      "hidden_units": 4,
+      "learning_rate": 0.01,
+      "epochs": 1000,
+      "train_seconds": 0.11814099599905603,
+      "train_loss_initial": 0.8392017555626595,
+      "train_loss_final": 0.6122228920919329,
+      "experiment": 1
+    },
+    {
+      "accuracy": 0.8654545454545455,
+      "precision": 0.8346456692913385,
+      "recall": 0.8688524590163934,
+      "f1": 0.8514056224899599,
+      "confusion_matrix": [
+        [
+          132,
+          21
+        ],
+        [
+          16,
+          106
+        ]
+      ],
+      "error_rate": 0.13454545454545455,
+      "model": "MLP manuel",
+      "hidden_units": 8,
+      "learning_rate": 0.01,
+      "epochs": 1000,
+      "train_seconds": 0.1420775330007018,
+      "train_loss_initial": 0.9732043599289278,
+      "train_loss_final": 0.30088152397646345,
+      "experiment": 2
+    },
+    {
+      "accuracy": 0.9345454545454546,
+      "precision": 0.8880597014925373,
+      "recall": 0.9754098360655737,
+      "f1": 0.9296875,
+      "confusion_matrix": [
+        [
+          138,
+          15
+        ],
+        [
+          3,
+          119
+        ]
+      ],
+      "error_rate": 0.06545454545454546,
+      "model": "MLP manuel",
+      "hidden_units": 16,
+      "learning_rate": 0.01,
+      "epochs": 1000,
+      "train_seconds": 0.1942608339995786,
+      "train_loss_initial": 0.7668188208309172,
+      "train_loss_final": 0.16786244353238042,
+      "experiment": 3
+    },
+    {
+      "accuracy": 0.9963636363636363,
+      "precision": 0.991869918699187,
+      "recall": 1.0,
+      "f1": 0.9959183673469387,
+      "confusion_matrix": [
+        [
+          152,
+          1
+        ],
+        [
+          0,
+          122
+        ]
+      ],
+      "error_rate": 0.0036363636363636364,
+      "model": "MLP manuel",
+      "hidden_units": 8,
+      "learning_rate": 0.1,
+      "epochs": 1000,
+      "train_seconds": 0.1456434760002594,
+      "train_loss_initial": 0.7289520889245483,
+      "train_loss_final": 0.02063766998335619,
+      "experiment": 4
+    },
+    {
+      "accuracy": 0.9927272727272727,
+      "precision": 0.9838709677419355,
+      "recall": 1.0,
+      "f1": 0.991869918699187,
+      "confusion_matrix": [
+        [
+          151,
+          2
+        ],
+        [
+          0,
+          122
+        ]
+      ],
+      "error_rate": 0.007272727272727273,
+      "model": "MLP manuel",
+      "hidden_units": 16,
+      "learning_rate": 0.1,
+      "epochs": 1000,
+      "train_seconds": 0.21451223000076425,
+      "train_loss_initial": 0.8111122909531856,
+      "train_loss_final": 0.020116367141727157,
+      "experiment": 5
+    },
+    {
+      "accuracy": 0.9818181818181818,
+      "precision": 0.9606299212598425,
+      "recall": 1.0,
+      "f1": 0.9799196787148594,
+      "confusion_matrix": [
+        [
+          148,
+          5
+        ],
+        [
+          0,
+          122
+        ]
+      ],
+      "error_rate": 0.01818181818181818,
+      "model": "Scikit-learn MLPClassifier",
+      "hidden_units": 8,
+      "learning_rate": null,
+      "epochs": 336,
+      "train_seconds": 0.43753717100116774,
+      "train_loss_initial": null,
+      "train_loss_final": 0.02596913537696619,
+      "convergence_warnings": []
+    }
+  ],
+  "best_manual_by_test_f1": {
+    "accuracy": 0.9963636363636363,
+    "precision": 0.991869918699187,
+    "recall": 1.0,
+    "f1": 0.9959183673469387,
+    "confusion_matrix": [
+      [
+        152,
+        1
+      ],
+      [
+        0,
+        122
+      ]
+    ],
+    "error_rate": 0.0036363636363636364,
+    "model": "MLP manuel",
+    "hidden_units": 8,
+    "learning_rate": 0.1,
+    "epochs": 1000,
+    "train_seconds": 0.1456434760002594,
+    "train_loss_initial": 0.7289520889245483,
+    "train_loss_final": 0.02063766998335619,
+    "experiment": 4
+  }
+}

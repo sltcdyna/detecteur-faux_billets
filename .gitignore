@@ -1,0 +1,15 @@
+# Environnement Python virtuel
+.venv/
+
+# Artefacts temporaires LaTeX
+*.aux
+*.log
+*.out
+*.toc
+*.nav
+*.snm
+*.synctex.gz
+
+# Cache Python
+__pycache__/
+*.py[cod]

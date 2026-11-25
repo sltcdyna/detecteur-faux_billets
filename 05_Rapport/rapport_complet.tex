@@ -1,0 +1,224 @@
+% Équipe : Dyna Bezzaou (82608924) et Melissa Bali (82504825).
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=2.35cm,headheight=34pt]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{amsmath,amssymb}
+\usepackage{float}
+\usepackage{fancyhdr}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{microtype}
+
+\definecolor{Navy}{HTML}{10243A}
+\definecolor{Teal}{HTML}{007F86}
+\definecolor{Pale}{HTML}{EEF3F6}
+\hypersetup{colorlinks=true,linkcolor=Teal,urlcolor=Teal,citecolor=Teal}
+\setlength{\parskip}{0.45em}
+\setlength{\parindent}{0pt}
+\setlist[itemize]{leftmargin=1.5em,itemsep=0.2em,topsep=0.2em}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{Navy}Projet MLP — Authentification des billets}
+\fancyhead[R]{\small\color{Navy}Dyna Bezzaou · 82608924 \quad Melissa Bali · 82504825}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\graphicspath{{Figures/}}
+
+\begin{document}
+
+\begin{titlepage}
+\centering
+\vspace*{1.2cm}
+{\Large\color{Navy}Université Paris 8 — UFR MITSIC\\[0.25em]
+Département ITN — Licence 3 ISEI\par}
+\vspace{2.0cm}
+{\color{Teal}\rule{0.82\textwidth}{1.2pt}\par}
+\vspace{0.8cm}
+{\Huge\bfseries\color{Navy}Construction et entraînement\\[0.25em] d'un perceptron multicouche\par}
+\vspace{0.45cm}
+{\LARGE Classification des billets de banque\par}
+\vspace{0.8cm}
+{\color{Teal}\rule{0.82\textwidth}{1.2pt}\par}
+\vfill
+\begin{tabular}{ll}
+\textbf{Dyna Bezzaou} & 82608924\\
+\textbf{Melissa Bali} & 82504825\\
+\end{tabular}
+\vspace{1.2cm}
+
+{Projet de programmation · Année universitaire 2026/2027\par}
+\vspace{0.8cm}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+\section*{Résumé}
+\addcontentsline{toc}{section}{Résumé}
+Ce projet construit un perceptron multicouche pour distinguer des billets authentiques et contrefaits à partir de quatre mesures numériques. Le travail suit les étapes du sujet : exploration des 1\,372 observations, prétraitement, implémentation manuelle d'un réseau \(4\to8\to1\), rétropropagation par descente de gradient, évaluation sur un jeu de test, cinq expériences imposées, puis comparaison avec Scikit-learn. Sur la partition retenue, le meilleur F1 observé parmi les configurations manuelles est de 0,9959 pour 8 neurones cachés et un taux d'apprentissage de 0,1. Ce résultat est descriptif de cette partition de test et ne constitue pas une estimation indépendante après sélection d'hyperparamètres.
+
+\section{Partie 1 — Exploration et analyse des données}
+Le fichier fourni contient 1\,372 observations, quatre variables explicatives et une cible, sans valeur manquante. Les variables sont la variance, l'asymétrie (\textit{skewness}), l'aplatissement (\textit{curtosis}) et l'entropie. La classe 0 compte 762 observations (55,54\,\%) et la classe 1 en compte 610 (44,46\,\%). Les cinq premières lignes et les statistiques complètes sont disponibles dans les annexes CSV du dossier.
+
+\begin{figure}[H]
+  \centering\includegraphics[width=0.96\textwidth]{distributions_variables.png}
+  \caption{Distributions des quatre variables selon la classe.}
+\end{figure}
+
+\textbf{Pourquoi s'agit-il d'une classification supervisée ?} Chaque ligne fournit des caractéristiques d'entrée et une étiquette connue. Le modèle apprend leur relation afin de prédire l'étiquette d'observations nouvelles.
+
+\textbf{Pourquoi les quatre variables sont-elles explicatives ?} Elles décrivent numériquement le billet et sont disponibles au moment de la prédiction. La dernière colonne est la classe à prédire : l'utiliser comme entrée révélerait directement la réponse.
+
+\textbf{Pourquoi étudier la distribution des classes ?} Cette étape révèle un éventuel déséquilibre et aide à interpréter les métriques. Ici, les classes sont relativement proches en effectif; la séparation stratifiée conserve leurs proportions dans les ensembles d'apprentissage et de test.
+
+\begin{table}[H]
+\centering\small
+\caption{Résumé des classes.}
+\begin{tabular}{lrr}\toprule
+Classe & Effectif & Proportion \\\midrule
+0 — authentique & 762 & 55,54\,\% \\
+1 — contrefait & 610 & 44,46\,\% \\\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Partie 2 — Prétraitement}
+Les colonnes sont séparées en \(X=[\text{variance},\text{skewness},\text{curtosis},\text{entropy}]\) et \(y=\text{class}\). Les données sont réparties en apprentissage et test avec une séparation stratifiée de 80/20 et \texttt{random\_state=42}. On obtient 1\,097 exemples d'apprentissage et 275 exemples de test : \(X_{train}\in\mathbb{R}^{1097\times4}\), \(X_{test}\in\mathbb{R}^{275\times4}\), \(y_{train}\in\mathbb{R}^{1097}\), \(y_{test}\in\mathbb{R}^{275}\).
+
+\textbf{Pourquoi normaliser ?} Les variables ont des échelles différentes. La standardisation les place sur des échelles comparables et facilite l'optimisation par gradient.
+
+\textbf{Quelle est la différence entre apprentissage et test ?} L'ensemble d'apprentissage sert à ajuster les paramètres; l'ensemble de test, tenu à l'écart, sert à estimer la performance sur des exemples non vus pendant l'entraînement.
+
+\textbf{Pourquoi ajuster le normaliseur uniquement sur l'apprentissage ?} Ajuster le \texttt{StandardScaler} sur l'ensemble complet transmettrait au prétraitement des informations statistiques du test. Le scaler est donc ajusté sur \(X_{train}\), puis appliqué à \(X_{train}\) et \(X_{test}\), afin d'éviter cette fuite de données.
+
+\section{Partie 3 — Architecture du MLP}
+L'architecture demandée est \(4\to8\to1\) : quatre entrées, une couche cachée de huit neurones ReLU et une sortie sigmoïde.
+\[
+W_1\in\mathbb{R}^{4\times8},\quad b_1\in\mathbb{R}^{1\times8},\qquad
+W_2\in\mathbb{R}^{8\times1},\quad b_2\in\mathbb{R}^{1\times1}.
+\]
+
+\textbf{Combien de poids et de biais ?} \(4\times8+8\times1=40\) poids et \(8+1=9\) biais, soit 49 paramètres entraînables.
+
+\textbf{Quel est le rôle de chaque couche ?} La couche d'entrée reçoit les quatre caractéristiques. La couche cachée combine ces caractéristiques de façon non linéaire avec \(\operatorname{ReLU}(z)=\max(0,z)\). La sortie calcule un score converti en probabilité.
+
+\textbf{Pourquoi une sigmoïde en sortie ?} \(\sigma(z)=1/(1+e^{-z})\) produit une valeur entre 0 et 1, interprétable comme probabilité de la classe 1 et adaptée à une classification binaire avec entropie croisée binaire.
+
+\section{Partie 4 — Propagation avant}
+Les poids sont initialisés de manière déterministe par la méthode de He, avec les graines 43 à 47 pour les cinq expériences; les biais sont initialisés à zéro. Pour un lot \(X\), les opérations sont :
+\[
+Z_1=XW_1+b_1,\qquad H=\operatorname{ReLU}(Z_1),\qquad
+Z_2=HW_2+b_2,\qquad \hat{Y}=\sigma(Z_2).
+\]
+Le tableau suivant présente les cinq premières probabilités et décisions de l'expérience de référence (8 neurones, \(\eta=0{,}01\)); les valeurs sont également conservées dans \texttt{Annexes/predictions\_initiales.csv}.
+\begin{table}[H]
+\centering\small\caption{Premières prédictions du MLP manuel de référence.}
+\begin{tabular}{rrrr}\toprule
+Classe réelle & Probabilité classe 1 & Décision (seuil 0,5) \\\midrule
+0 & 0,1653 & 0 \\
+1 & 0,7953 & 1 \\
+0 & 0,0949 & 0 \\
+1 & 0,6845 & 1 \\
+1 & 0,8880 & 1 \\\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Partie 5 — Fonction de coût}
+Le coût est l'entropie croisée binaire (BCE) calculée sur les \(m\) observations d'apprentissage :
+\[
+J=-\frac{1}{m}\sum_{i=1}^{m}\left[y_i\log(\hat y_i)+(1-y_i)\log(1-\hat y_i)\right].
+\]
+Le calcul applique un écrêtage numérique des probabilités aux bornes \(10^{-12}\) et \(1-10^{-12}\), uniquement pour éviter \(\log(0)\). La figure montre l'évolution du coût pendant les 1\,000 époques des cinq expériences. Pour la configuration 8 neurones et \(\eta=0{,}01\), la BCE d'entraînement passe de 0,973204 à 0,300882.
+\begin{figure}[H]
+  \centering\includegraphics[width=0.88\textwidth]{courbes_cout.png}
+  \caption{Évolution de l'entropie croisée binaire sur l'ensemble d'apprentissage.}
+\end{figure}
+
+\section{Partie 6 — Rétropropagation et descente de gradient}
+Les gradients sont calculés selon les équations du sujet. Pour la couche de sortie :
+\[
+\delta_2=\hat{Y}-Y,\qquad
+\frac{\partial J}{\partial W_2}=\frac{H^T\delta_2}{m},\qquad
+\frac{\partial J}{\partial b_2}=\frac{1}{m}\sum_{i=1}^{m}\delta_2^{(i)}.
+\]
+Pour la couche cachée :
+\[
+\delta_1=(\delta_2W_2^T)\odot\mathbf{1}[Z_1>0],\qquad
+\frac{\partial J}{\partial W_1}=\frac{X^T\delta_1}{m},\qquad
+\frac{\partial J}{\partial b_1}=\frac{1}{m}\sum_{i=1}^{m}\delta_1^{(i)}.
+\]
+À chaque époque, tous les gradients sont calculés avec les mêmes paramètres, puis les quatre blocs de paramètres sont mis à jour simultanément :
+\[
+W_1\leftarrow W_1-\eta\frac{\partial J}{\partial W_1},\quad
+b_1\leftarrow b_1-\eta\frac{\partial J}{\partial b_1},\quad
+W_2\leftarrow W_2-\eta\frac{\partial J}{\partial W_2},\quad
+b_2\leftarrow b_2-\eta\frac{\partial J}{\partial b_2}.
+\]
+La BCE est enregistrée à chaque époque et après la dernière mise à jour pour rendre compte du coût final.
+
+\section{Partie 7 — Évaluation du modèle}
+Sur le test, la décision de classe 1 est prise si \(\hat y\geq0{,}5\); sinon la prédiction est 0. La précision et le F1 concernent la classe positive 1. Le taux d'erreur vaut \(1-\text{exactitude}\).
+
+Pour le modèle de référence (8 neurones, \(\eta=0{,}01\)), l'exactitude est 0,8655, la précision 0,8346, le rappel de la classe 1 0,8689 et le F1 0,8514. Sa matrice de confusion est \(\begin{bmatrix}132&21\\16&106\end{bmatrix}\), avec les classes réelles en lignes (0 puis 1) et les prédictions en colonnes (0 puis 1). Le rappel de la classe 0 (spécificité) est \(132/(132+21)=0{,}8627\).
+
+\textbf{Le modèle classe-t-il correctement les deux catégories ?} Oui, il identifie des exemples des deux classes, avec des rappels de 0,8627 pour la classe 0 et 0,8689 pour la classe 1; il commet toutefois 37 erreurs sur 275 exemples.
+
+\textbf{Quelle est la proportion de fausses prédictions ?} Pour cette configuration de référence, \(37/275=13{,}45\,\%\). Pour le meilleur F1 observé parmi les cinq essais manuels, il y a une erreur sur 275, soit 0,36\,\%.
+
+\textbf{Pourquoi l'exactitude ne suffit-elle pas toujours ?} Elle agrège les bonnes prédictions des deux classes et peut masquer un faible résultat sur une classe moins représentée. La précision, le rappel, le F1 et la matrice détaillent les types d'erreurs et le compromis entre faux positifs et faux négatifs.
+
+\textbf{Comment interpréter la matrice de confusion ?} La diagonale correspond aux prédictions correctes : vrais négatifs en haut à gauche et vrais positifs en bas à droite. Les cases hors diagonale correspondent aux faux positifs et aux faux négatifs. Pour la référence, il y a 132 vrais négatifs, 21 faux positifs, 16 faux négatifs et 106 vrais positifs.
+
+\begin{figure}[H]
+  \centering\includegraphics[width=0.94\textwidth]{matrices_confusion.png}
+  \caption{Matrices de confusion sur le jeu de test : cinq MLP manuels et un modèle Scikit-learn.}
+\end{figure}
+
+\section{Partie 8 — Expérimentations et amélioration}
+Les cinq configurations ci-dessous sont celles imposées par le sujet. Chacune utilise la même partition stratifiée et 1\,000 époques; les graines d'initialisation du MLP manuel sont déterministes.
+\begin{table}[H]
+\centering\small\caption{Résultats mesurés sur le test pour les cinq expériences et Scikit-learn.}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Modèle & Neurones & Taux $\eta$ & Exactitude & Précision & Rappel & F1 & Erreur & Durée (s) \\
+\midrule
+Manuel & 4 & 0,01 & 0,7455 & 0,7889 & 0,5820 & 0,6698 & 0,2545 & 0,115380 \\
+Manuel & 8 & 0,01 & 0,8655 & 0,8346 & 0,8689 & 0,8514 & 0,1345 & 0,141289 \\
+Manuel & 16 & 0,01 & 0,9345 & 0,8881 & 0,9754 & 0,9297 & 0,0655 & 0,190763 \\
+Manuel & 8 & 0,1 & 0,9964 & 0,9919 & 1,0000 & 0,9959 & 0,0036 & 0,143930 \\
+Manuel & 16 & 0,1 & 0,9927 & 0,9839 & 1,0000 & 0,9919 & 0,0073 & 0,192723 \\
+Scikit-learn (Adam) & 8 & -- & 0,9818 & 0,9606 & 1,0000 & 0,9799 & 0,0182 & 0,361653 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Le meilleur F1 observé parmi les cinq essais manuels est 0,9959 pour 8 neurones et \(\eta=0{,}1\), avec une exactitude de 0,9964. Cette sélection a été faite en comparant les scores du jeu de test demandé; elle est donc descriptive de cette partition et ne doit pas être interprétée comme une évaluation indépendante après optimisation des hyperparamètres.
+
+\textbf{Quel est l'effet du taux d'apprentissage ?} À 8 neurones, passer de 0,01 à 0,1 fait passer le F1 observé de 0,8514 à 0,9959 et accélère la baisse du coût dans cette exécution. À 16 neurones, le F1 passe de 0,9297 à 0,9919. Un taux plus grand peut accélérer l'apprentissage, mais il peut aussi rendre l'optimisation instable; les observations valent ici pour ces configurations et ces graines.
+
+\textbf{Que se passe-t-il lorsque le nombre de neurones augmente ?} À taux fixé, plus de neurones accroissent le nombre de paramètres et la capacité de représentation. Dans les résultats mesurés, passer de 4 à 16 neurones avec \(\eta=0{,}01\) améliore le F1 de 0,6698 à 0,9297. Cela augmente aussi le coût de calcul et peut accroître le risque de surapprentissage; ce dernier n'est pas déduit de la seule performance test.
+
+\textbf{Comment détecter un surapprentissage ?} Il faut suivre une perte et des métriques sur un jeu de validation séparé pendant l'entraînement. Une perte d'entraînement qui baisse tandis que la perte de validation remonte indique un écart de généralisation. Ce projet ne contient pas de validation; il ne permet donc pas de conclure si un modèle surapprend.
+
+\textbf{Comment améliorer la généralisation ?} On peut utiliser une validation croisée, une régularisation, un arrêt anticipé contrôlé par validation, davantage de données pertinentes ou une architecture plus petite. La sélection doit être faite sans réutiliser le test final.
+
+\section{Partie 9 — Comparaison avec Scikit-learn}
+Le modèle de bibliothèque respecte les paramètres demandés : \texttt{hidden\_layer\_sizes=(8,)}, \texttt{activation='relu'}, \texttt{solver='adam'}, \texttt{max\_iter=1000} et \texttt{random\_state=42}. L'entraînement s'est arrêté après 336 itérations. Sur le test, il obtient une exactitude de 0,9818, une précision de 0,9606, un rappel de 1,0000 et un F1 de 0,9799; sa matrice est \(\begin{bmatrix}148&5\\0&122\end{bmatrix}\).
+
+Dans cette exécution, l'entraînement mesuré prend 0,361653 seconde pour Scikit-learn contre 0,143930 seconde pour le MLP manuel à 8 neurones et \(\eta=0{,}1\). Ces temps dépendent de la machine et de sa charge. Le MLP manuel atteint ici un score plus élevé sur le test, mais les deux approches n'utilisent pas le même optimiseur ni le même nombre d'itérations effectives; cette comparaison n'isole donc pas l'effet d'un seul choix algorithmique.
+
+\section{Conclusion}
+Le projet a suivi les étapes demandées, de l'exploration au modèle manuel, puis à la comparaison avec Scikit-learn. Les résultats montrent l'influence conjointe du nombre de neurones et du taux d'apprentissage sur la convergence et les métriques. La meilleure configuration manuelle mesurée obtient un F1 de 0,9959 sur le test retenu, mais cette valeur reste descriptive : une validation séparée serait nécessaire pour sélectionner les hyperparamètres sans biais. Le code, les sorties détaillées, les annexes et les figures accompagnent ce rapport dans les dossiers du projet.
+
+\section*{Sources et fichiers associés}
+\addcontentsline{toc}{section}{Sources et fichiers associés}
+Les données Banknote Authentication et le sujet du projet sont conservés dans \texttt{00\_Sources/}. La référence de la base indiquée dans le sujet est : \url{https://archive.ics.uci.edu/dataset/267/banknote+authentication}. Le code d'exécution est \texttt{01\_Code\_source\_Python/src/run\_project.py}; les annexes statistiques et prédictions se trouvent dans \texttt{05\_Rapport/Annexes/}.
+
+\end{document}
