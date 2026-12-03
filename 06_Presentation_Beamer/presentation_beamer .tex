@@ -1,0 +1,752 @@
+% Équipe : Dyna Bezzaou (82608924) et Melissa Bali (82504825).
+% Mise en forme revue : charte Université Paris 8 (logo + couleurs). Contenu inchangé.
+\PassOptionsToPackage{table}{xcolor}
+\documentclass[aspectratio=169,11pt]{beamer}
+
+% Presentation de 10 minutes construite avec les resultats reproduits par run_project.py.
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{lmodern}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath, amssymb}
+\usepackage{array}
+\usepackage{tikz}
+\newcommand{\plancard}[4]{%
+  \begin{scope}[xshift=#1*3.62cm]
+    \draw[rounded corners=4pt,fill=Pale,draw=Plum!25] (0,0) rectangle (3.4,4.7);
+    \fill[rounded corners=4pt,Plum] (0,3.75) rectangle (3.4,4.7);
+    \node[circle,fill=white,text=Plum,font=\sffamily\bfseries\large,minimum size=.7cm,inner sep=0] at (.55,4.22) {\number\numexpr#1+1\relax};
+    \node[anchor=west,text=white,font=\sffamily\bfseries] at (1.0,4.22) {#2};
+    \node[anchor=north west,text width=3cm,align=left,font=\small,text=Ink] at (.2,3.55) {\hyphenpenalty=10000 #3};
+    \node[anchor=south east,font=\sffamily\bfseries\small,text=Crimson] at (3.2,.15) {#4};
+  \end{scope}}
+\newcommand{\statcard}[3]{%
+  \begin{scope}[xshift=#1*4.85cm]
+    \draw[rounded corners=4pt,fill=Pale,draw=Plum!25] (0,0) rectangle (4.6,2.3);
+    \fill[Crimson] (0,0) rectangle (.12,2.3);
+    \node[font=\sffamily\bfseries\huge,text=Plum] at (2.3,1.75) {#2};
+    \node[text width=4.1cm,align=center,font=\footnotesize,text=Ink] at (2.35,.62) {#3};
+  \end{scope}}
+\newcommand{\flowbox}[4]{%
+  \node[rounded corners=3pt,draw=Plum,fill=Pale,minimum width=2.3cm,minimum height=1cm,align=center,font=\small] (#1) at (#2) {#3\\[-1pt]{\scriptsize\color{Crimson}#4}};}
+\usepackage{pgfpages}
+% Version avec notes du présentateur : pdflatex "\def\NOTES{1}\input{presentation_beamer.tex}"
+\ifdefined\NOTES
+  \setbeameroption{show notes on second screen=right}
+\fi
+\setbeamerfont{note page}{size=\small}
+\setbeamercolor{note page}{bg=white,fg=Ink}
+\setbeamercolor{note title}{bg=Plum,fg=white}
+\newcommand{\secitem}[2]{\ifnum\insertsectionnumber=#1\relax\textcolor{Plum}{\bfseries #1\,·\,#2}\else\textcolor{Ink!45}{#1\,·\,#2}\fi}
+
+% --- Palette tirée du logo Paris 8 (les anciens noms sont conservés) ---
+\definecolor{Plum}{HTML}{6B1F5C}
+\definecolor{Purple}{HTML}{7B2271}
+\definecolor{Crimson}{HTML}{B0174F}
+\definecolor{Red}{HTML}{E30B1B}
+\definecolor{Navy}{HTML}{1F1B24}
+\definecolor{Teal}{HTML}{6B1F5C}
+\definecolor{Orange}{HTML}{B0174F}
+\definecolor{Pale}{HTML}{F6F1F5}
+\definecolor{Best}{HTML}{F9E3EA}
+\definecolor{Ink}{HTML}{1F1B24}
+\newcommand{\hdr}[1]{\textcolor{white}{\textbf{#1}}}
+
+\setbeamercolor{normal text}{fg=Ink,bg=white}
+\setbeamercolor{structure}{fg=Plum}
+\setbeamercolor{frametitle}{fg=Plum,bg=white}
+\setbeamercolor{title}{fg=Plum}
+\setbeamercolor{subtitle}{fg=Ink}
+\setbeamercolor{item}{fg=Crimson}
+\setbeamercolor{block title}{fg=white,bg=Plum}
+\setbeamercolor{block body}{fg=Ink,bg=Pale}
+\setbeamercolor{block title alerted}{fg=white,bg=Crimson}
+\setbeamercolor{block body alerted}{fg=Ink,bg=Best}
+\setbeamerfont{frametitle}{size=\large,series=\sffamily\bfseries}
+\setbeamerfont{block title}{series=\sffamily\bfseries}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize item}{\raise0.2ex\hbox{\color{Crimson}\small$\blacktriangleright$}}
+\setbeamertemplate{blocks}[rounded][shadow=false]
+
+% Titre de diapo : texte prune + filet rouge/prune
+\setbeamertemplate{frametitle}{%
+  \vskip1.6ex
+  {\usebeamerfont{frametitle}\usebeamercolor[fg]{frametitle}\insertframetitle\par}
+  \vskip0.2em
+  {\color{Red}\rule{1.6cm}{2pt}\color{Plum!25}\rule{\dimexpr0.72\textwidth-1.6cm\relax}{0.5pt}\par}
+  \vskip0.2em}
+
+% Logo en haut à droite de chaque diapo (hors diapo de titre)
+\setbeamertemplate{background canvas}{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \node[anchor=north east,xshift=-0.55cm,yshift=-0.28cm] at (current page.north east)
+      {\includegraphics[height=0.78cm]{figures/logo_paris8.png}};
+  \end{tikzpicture}}
+
+\setbeamertemplate{footline}{%
+  \leavevmode\vbox{%
+  \hbox to\paperwidth{\tikz\shade[left color=Purple,right color=Red] (0,0) rectangle (\paperwidth,2.2pt);}%
+  \hbox{\begin{beamercolorbox}[wd=.22\paperwidth,ht=2.6ex,dp=1.1ex,leftskip=1em]{author in head/foot}%
+    \color{Plum}\scriptsize\sffamily Projet MLP
+  \end{beamercolorbox}\begin{beamercolorbox}[wd=.60\paperwidth,ht=2.6ex,dp=1.1ex]{section in head/foot}%
+    \scriptsize\sffamily\mbox{\secitem{1}{Données}\hspace{1.4em}\secitem{2}{Modèle}\hspace{1.4em}\secitem{3}{Expériences}\hspace{1.4em}\secitem{4}{Résultats}}
+  \end{beamercolorbox}\begin{beamercolorbox}[wd=.18\paperwidth,ht=2.6ex,dp=1.1ex,rightskip=1em plus1fil]{date in head/foot}%
+    \color{Plum}\scriptsize\sffamily\bfseries\ifnum\insertframenumber>16 Annexe\else\insertframenumber/16\fi
+  \end{beamercolorbox}}}
+}
+
+\title{Construction et entraînement d'un MLP}
+\subtitle{Classification des billets de banque · Présentation du projet}
+\author{Dyna Bezzaou (82608924) · Melissa Bali (82504825)\\ Licence 3 ISEI · Université Paris 8}
+\date{Projet de programmation · 2026/2027}
+
+\begin{document}
+
+\begin{frame}[plain]
+  \setbeamertemplate{background canvas}{}
+  \begin{tikzpicture}[remember picture,overlay]
+    \shade[top color=Purple,bottom color=Red] (current page.north west) rectangle ([xshift=0.7cm]current page.south west);
+    \fill[Plum,opacity=0.05] ([xshift=-1.6cm,yshift=-1.2cm]current page.north east) circle (4.2cm);
+    \fill[Red,opacity=0.05] ([xshift=-0.5cm,yshift=1.6cm]current page.south east) circle (2.6cm);
+  \end{tikzpicture}
+  \vspace{0.1cm}
+  \hspace{0.55cm}\includegraphics[height=1.9cm]{figures/logo_paris8.png}\par
+  \vspace{0.55cm}
+  \hspace{0.55cm}\begin{minipage}{0.8\textwidth}
+  {\color{Red}\rule{2.4cm}{3pt}\par}
+  \vspace{0.3cm}
+  {\raggedright\usebeamerfont{title}\color{Plum}\sffamily\bfseries\huge\inserttitle\par}
+  \vspace{0.3cm}
+  {\usebeamerfont{subtitle}\color{Ink}\sffamily\large\insertsubtitle\par}
+  \end{minipage}
+  \vfill
+  \hspace{0.55cm}\begin{minipage}{0.8\textwidth}
+  {\color{Ink}\normalsize\insertauthor\par}
+  \vspace{0.1cm}
+  {\color{Ink!70}\small\insertdate\par}
+  \end{minipage}
+  \vspace{0.5cm}
+\end{frame}
+\note{(Dyna) Bonjour. Nous allons vous présenter notre projet : la construction, à la main, d'un perceptron multicouche pour authentifier des billets de banque. Je suis Dyna, et voici Melissa.}
+
+\begin{frame}{Plan de la présentation}
+  \centering
+  \vspace{0.2cm}
+  \begin{tikzpicture}
+    \plancard{0}{Données}{\textbullet\ Problème\\[.3em]\textbullet\ Données et variables\\[.3em]\textbullet\ Séparation et standardisation}{$\approx$ 2 min}
+    \plancard{1}{Modèle}{\textbullet\ Architecture et activations\\[.3em]\textbullet\ Propagation avant et coût\\[.3em]\textbullet\ Rétropropagation et gradient}{$\approx$ 3 min}
+    \plancard{2}{Expériences}{\textbullet\ Protocole et courbes de coût\\[.3em]\textbullet\ Effet des réglages\\[.3em]\textbullet\ Matrices et métriques}{$\approx$ 2 min 30}
+    \plancard{3}{Résultats}{\textbullet\ Comparaison avec Scikit-learn\\[.3em]\textbullet\ Généralisation\\[.3em]\textbullet\ Conclusion}{$\approx$ 2 min}
+  \end{tikzpicture}
+  \vfill
+  {\small\color{Ink!70}Le bas de chaque diapositive indique l'étape en cours. Des annexes détaillent les points techniques.}
+\end{frame}
+\note{(Dyna) Voici le plan : les données, le modèle, les expériences, puis les résultats. En bas de chaque diapositive, on voit où on en est. Des annexes détaillent certains points techniques si vous avez des questions.}
+
+\section{Données}
+\begin{frame}{Problème et objectif}
+  \begin{columns}[T,onlytextwidth]
+    \column{.54\textwidth}
+      \large Prédire si un billet est authentique ou contrefait à partir de mesures de son image.
+      \vspace{0.5cm}
+      \begin{itemize}
+        \item 4 caractéristiques numériques en entrée
+        \item 1 étiquette connue : 0 ou 1
+        \item Classification binaire supervisée
+      \end{itemize}
+    \column{.42\textwidth}
+      \begin{block}{Démarche}
+        Exploration $\rightarrow$ prétraitement $\rightarrow$ MLP manuel
+        $\rightarrow$ évaluation $\rightarrow$ expériences $\rightarrow$ Scikit-learn
+      \end{block}
+      \vspace{0.3cm}
+      \begin{center}
+      \begin{tikzpicture}[scale=.78,transform shape]
+        \draw[rounded corners=5pt,very thick,draw=Teal,fill=Pale] (0,0) rectangle (5.5,2.1);
+        \draw[rounded corners=3pt,draw=Teal!60] (.18,.18) rectangle (5.32,1.92);
+        \draw[Orange,very thick] (.55,1.55) -- (1.05,1.55) -- (1.28,.65) -- (1.55,1.72) -- (1.82,.72) -- (2.12,1.55) -- (2.62,1.55);
+        \draw[Navy!65,line width=1pt] (3.05,.62) -- (4.95,.62);
+        \draw[Navy!65,line width=1pt] (3.05,.88) -- (4.55,.88);
+        \node[draw=Teal,circle,fill=white,minimum size=.48cm] at (4.92,1.43) {$x$};
+        \node[font=\scriptsize\bfseries,text=Navy] at (2.75,.28) {4 caractéristiques mesurées};
+      \end{tikzpicture}
+      \end{center}
+      \small\color{Navy}Objectif : comprendre la propagation avant, la rétropropagation et l'effet des hyperparamètres.
+  \end{columns}
+  \vfill
+  {\tiny Source des données : Banknote Authentication, UCI Machine Learning Repository, fichier fourni avec le sujet.}
+\end{frame}
+\note{(Dyna) Chaque billet est décrit par quatre mesures numériques extraites de son image. Il s'agit de prédire s'il est authentique, classe 0, ou contrefait, classe 1. C'est une classification binaire supervisée : on dispose d'étiquettes connues, et le réseau apprend la relation entre les mesures et l'étiquette. Notre objectif est surtout pédagogique : comprendre la propagation avant, la rétropropagation, et l'effet des hyperparamètres.}
+
+\begin{frame}{Données, variables et classes}
+  \begin{columns}[T,onlytextwidth]
+    \column{.45\textwidth}
+      \footnotesize
+      \begin{itemize}
+        \item 1\,372 observations · 4 variables + la classe (la réponse, jamais utilisée comme entrée) · 0 valeur manquante
+        \item \textbf{variance} : dispersion des valeurs
+        \item \textbf{asymétrie} (\textit{skewness}) : côté vers lequel la distribution penche
+        \item \textbf{aplatissement} (\textit{curtosis}) : distribution pointue ou plate
+        \item \textbf{entropie} : degré de désordre de l'image
+      \end{itemize}
+      \begin{block}{Répartition des classes}
+        Classe 0 : 762 authentiques (55,5\,\%)\\
+        Classe 1 : 610 contrefaits (44,5\,\%)
+      \end{block}
+    \column{.52\textwidth}
+      \includegraphics[width=\linewidth]{figures/distributions_variables.png}
+  \end{columns}
+\end{frame}
+\note{(Dyna) Le jeu de données contient 1372 billets, quatre variables et la classe, sans valeur manquante. Les variables sont des statistiques de l'image : la variance, qui mesure la dispersion ; l'asymétrie, ou skewness ; l'aplatissement, ou curtosis ; et l'entropie. La classe est la réponse : on ne l'utilise jamais en entrée, sinon on donnerait la solution au modèle. Les classes sont assez équilibrées : 762 billets authentiques, soit 55,5 pour cent, et 610 contrefaits. Sur les histogrammes, les distributions diffèrent selon la classe, surtout pour la variance : la tâche est donc apprenable.}
+
+\begin{frame}{Prétraitement : séparation et standardisation}
+  \begin{columns}[T,onlytextwidth]
+    \column{.47\textwidth}
+      \begin{block}{Entraînement · 80\,\%}
+        \footnotesize 1\,097 obs. : $X_{train}\,(1097,4)$, $y_{train}\,(1097,)$\\
+        Sert à ajuster poids et biais.
+      \end{block}
+    \column{.47\textwidth}
+      \begin{block}{Test · 20\,\%}
+        \footnotesize 275 obs. : $X_{test}\,(275,4)$, $y_{test}\,(275,)$\\
+        Mis de côté pour estimer la généralisation.
+      \end{block}
+  \end{columns}
+  {\footnotesize Séparation \textbf{stratifiée} : mêmes proportions de classes dans les deux ensembles (\texttt{random\_state=42}).}
+  \begin{columns}[T,onlytextwidth]
+    \column{.52\textwidth}
+      \begin{block}{Standardisation}
+        \footnotesize $\displaystyle z=\frac{x-\mu_{train}}{\sigma_{train}}$\\
+        Échelles très différentes (\textit{skewness} d'environ $-14$ à $13$, entropie d'environ $-8$ à $2$) : on facilite la descente de gradient.
+      \end{block}
+    \column{.44\textwidth}
+      \begin{alertblock}{Fuite de données}
+        \footnotesize $\mu$ et $\sigma$ sont calculés sur $X_{train}$ \textbf{seulement}, puis appliqués aux deux ensembles : sinon le test influencerait le prétraitement.
+      \end{alertblock}
+  \end{columns}
+\end{frame}
+\note{(Dyna) Nous séparons les données de façon stratifiée, 80 / 20 : 1097 billets pour l'entraînement, qui servent à ajuster les poids, et 275 pour le test, mis de côté pour estimer la généralisation. Stratifiée veut dire que les proportions de classes sont conservées. Ensuite nous standardisons : on soustrait la moyenne et on divise par l'écart-type, car les variables n'ont pas les mêmes échelles. Par exemple la skewness va d'environ moins quatorze à treize. Point essentiel : moyenne et écart-type sont calculés sur l'entraînement seulement. Sinon, de l'information du test passerait dans le prétraitement : c'est une fuite de données.}
+
+\section{Modèle}
+\begin{frame}{Architecture 4 $\rightarrow$ 8 $\rightarrow$ 1 et fonctions d'activation}
+  \begin{columns}[T,onlytextwidth]
+    \column{.48\textwidth}
+      \begin{center}
+      \begin{tikzpicture}[x=1.3cm,y=0.9cm,scale=0.8,neuron/.style={circle,draw=Navy,fill=Pale,minimum size=6mm,inner sep=0pt},connection/.style={draw=Teal!35,line width=.35pt}]
+      \foreach \i in {1,...,4} {
+        \pgfmathsetmacro{\yy}{1.5-(\i-1)}
+        \node[neuron] (x\i) at (0,\yy) {};
+      }
+      \foreach \i in {1,...,8} {
+        \pgfmathsetmacro{\yy}{1.75-(\i-1)*.5}
+        \node[neuron,minimum size=5.5mm] (h\i) at (2,\yy) {};
+      }
+      \node[neuron,fill=Orange!25] (y1) at (4,0) {};
+      \foreach \i in {1,...,4} {\foreach \j in {1,...,8} {\draw[connection] (x\i)--(h\j);}}
+      \foreach \i in {1,...,8} {\draw[connection] (h\i)--(y1);}
+      \node[font=\scriptsize\bfseries,text=Navy,text width=2.1cm,align=center] at (0,-2.05) {Entrée · 4 variables};
+      \node[font=\scriptsize\bfseries,text=Navy,text width=2.1cm,align=center] at (2,-2.05) {Couche cachée · ReLU};
+      \node[font=\scriptsize\bfseries,text=Navy,text width=2.1cm,align=center] at (4,-2.05) {Sortie · sigmoid};
+    \end{tikzpicture}
+      \end{center}
+      \begin{block}{Paramètres entraînables}
+        \footnotesize $W_1\in\mathbb{R}^{4\times8}$, $b_1\in\mathbb{R}^{1\times8}$, $W_2\in\mathbb{R}^{8\times1}$, $b_2\in\mathbb{R}^{1\times1}$ : 40 poids + 9 biais = 49 paramètres
+      \end{block}
+    \column{.48\textwidth}
+      \begin{center}
+      \begin{tikzpicture}[x=0.27cm,y=0.27cm]
+        \draw[->,Ink!60] (-4.2,0)--(4.4,0); \draw[->,Ink!60] (0,-0.2)--(0,4.5);
+        \draw[Crimson,very thick] (-4,0)--(0,0)--(4,4);
+        \node[font=\scriptsize\bfseries,text=Plum] at (0,5.8) {ReLU};
+        \begin{scope}[xshift=3.6cm]
+          \draw[->,Ink!60] (-4.2,0)--(4.4,0); \draw[->,Ink!60] (0,-0.2)--(0,4.5);
+          \draw[dashed,Ink!40] (-4,4)--(4,4);
+          \draw[Plum,very thick,domain=-4:4,samples=50,smooth] plot (\x,{4/(1+exp(-1.6*\x))});
+          \node[font=\scriptsize\bfseries,text=Plum] at (0,5.8) {Sigmoïde};
+        \end{scope}
+      \end{tikzpicture}
+      \end{center}
+      \small
+      \begin{itemize}
+        \item Couche cachée : $\operatorname{ReLU}(z)=\max(0,z)$, garde les valeurs positives, rend le réseau non linéaire.
+        \item Sortie : $\sigma(z)=\dfrac{1}{1+e^{-z}}\in]0,1[$, lue comme la probabilité de la classe 1 (contrefait).
+      \end{itemize}
+  \end{columns}
+\end{frame}
+\note{(Dyna) Notre réseau est un quatre-huit-un : quatre entrées, une couche cachée de huit neurones, une sortie. Les paramètres sont deux matrices de poids, quatre par huit et huit par un, plus deux biais : quarante poids et neuf biais, soit quarante-neuf paramètres. La couche cachée utilise ReLU, qui garde les valeurs positives et met les négatives à zéro : c'est cette non-linéarité qui permet d'apprendre des relations complexes. La sortie utilise la sigmoïde, qui renvoie un nombre entre zéro et un, interprété comme la probabilité que le billet soit contrefait.}
+
+\begin{frame}{Propagation avant : le calcul pas à pas}
+  \begin{center}
+  \begin{tikzpicture}[>=stealth]
+    \flowbox{x}{0,0}{$X$}{(1097, 4)}
+    \flowbox{z1}{3.1,0}{$Z_1=XW_1+b_1$}{(1097, 8)}
+    \flowbox{h}{6.2,0}{$H=\operatorname{ReLU}(Z_1)$}{(1097, 8)}
+    \flowbox{z2}{9.3,0}{$Z_2=HW_2+b_2$}{(1097, 1)}
+    \flowbox{y}{12.4,0}{$\hat Y=\sigma(Z_2)$}{(1097, 1)}
+    \foreach \a/\b in {x/z1,z1/h,h/z2,z2/y} {\draw[->,thick,Crimson] (\a) -- (\b);}
+  \end{tikzpicture}
+  \end{center}
+  \vspace{0.1cm}
+  \begin{columns}[T,onlytextwidth]
+    \column{.44\textwidth}
+      \begin{block}{Initialisation}
+        Poids : méthode de He, graines 43 à 47 (une par expérience). Biais : 0.
+      \end{block}
+    \column{.52\textwidth}
+      {\small \textbf{Cinq premières prédictions} (8 neurones, $\eta=0{,}01$)}\\[3pt]
+      \footnotesize
+      \begin{tabular}{rrr}
+        \rowcolor{Plum}\hdr{Classe réelle} & \hdr{Probabilité classe 1} & \hdr{Décision}\\
+        0 & 0,1653 & 0\\
+        \rowcolor{Pale}1 & 0,7953 & 1\\
+        0 & 0,0949 & 0\\
+        \rowcolor{Pale}1 & 0,6845 & 1\\
+        1 & 0,8880 & 1\\
+      \end{tabular}
+  \end{columns}
+\end{frame}
+\note{(Dyna) Voici la propagation avant, avec la taille des tableaux pour les 1097 billets d'entraînement. On multiplie X par W1 et on ajoute b1 : on obtient Z1, huit valeurs par billet. ReLU donne H. On multiplie par W2 et on ajoute b2 : Z2, une valeur par billet. La sigmoïde donne la probabilité. Les poids sont initialisés avec la méthode de He, graines 43 à 47, et les biais à zéro. À droite, les cinq premières prédictions du modèle de référence : avec le seuil à 0,5, les décisions correspondent aux vraies classes.}
+
+\begin{frame}{Fonction de coût : l'entropie croisée binaire}
+  \vspace{-0.2cm}
+  \[
+    J=-\frac{1}{m}\sum_{i=1}^{m}\left[y_i\log(\hat y_i)+(1-y_i)\log(1-\hat y_i)\right]
+  \]
+  \vspace{-0.4cm}
+  \begin{columns}[T,onlytextwidth]
+    \column{.50\textwidth}
+      \begin{block}{Comment la lire}
+        Si le billet est faux ($y=1$), le coût vaut $-\log \hat y$ : petit si $\hat y$ est proche de 1.\\[3pt]
+        Si le billet est vrai ($y=0$), il vaut $-\log(1-\hat y)$.
+      \end{block}
+    \column{.46\textwidth}
+      \begin{block}{Quelques valeurs ($y=1$)}
+        $\hat y=0{,}9$ : coût $\approx 0{,}11$\\
+        $\hat y=0{,}1$ : coût $\approx 2{,}30$\\[3pt]
+        Une erreur sûre d'elle est punie très fort.
+      \end{block}
+  \end{columns}
+  \begin{alertblock}{Dans notre code}
+    Les probabilités sont bornées à $[10^{-12},\,1-10^{-12}]$, uniquement pour éviter $\log(0)$. Pour 8 neurones et $\eta=0{,}01$, la BCE passe de 0,973204 à 0,300882.
+  \end{alertblock}
+\end{frame}
+\note{(Dyna) Pour mesurer l'erreur, nous utilisons l'entropie croisée binaire, moyennée sur les billets. Si le billet est contrefait, le coût vaut moins log de la probabilité prédite : environ 0,11 si le modèle dit 0,9, mais 2,3 s'il dit 0,1. Une erreur faite avec confiance est donc fortement pénalisée. Dans le code, les probabilités sont bornées pour éviter le log de zéro.}
+
+\begin{frame}{Rétropropagation et descente de gradient}
+  \footnotesize
+  \begin{columns}[T,onlytextwidth]
+    \column{.48\textwidth}
+      \begin{block}{Couche de sortie}
+        \vspace{-0.3cm}
+        \begin{align*}
+          \delta_2 &= \hat Y-Y\\
+          \partial J/\partial W_2 &= H^T\delta_2/m\\
+          \partial J/\partial b_2 &= \tfrac{1}{m}\textstyle\sum_i\delta_2^{(i)}
+        \end{align*}
+      \end{block}
+    \column{.48\textwidth}
+      \begin{block}{Couche cachée}
+        \vspace{-0.3cm}
+        \begin{align*}
+          \delta_1 &= (\delta_2W_2^T)\odot\mathbf{1}[Z_1>0]\\
+          \partial J/\partial W_1 &= X^T\delta_1/m\\
+          \partial J/\partial b_1 &= \tfrac{1}{m}\textstyle\sum_i\delta_1^{(i)}
+        \end{align*}
+      \end{block}
+  \end{columns}
+  \begin{block}{Descente de gradient : mise à jour simultanée}
+    \vspace{-0.3cm}
+    \begin{align*}
+      W_1 &\leftarrow W_1-\eta\,\partial J/\partial W_1, & b_1 &\leftarrow b_1-\eta\,\partial J/\partial b_1\\
+      W_2 &\leftarrow W_2-\eta\,\partial J/\partial W_2, & b_2 &\leftarrow b_2-\eta\,\partial J/\partial b_2
+    \end{align*}
+  \end{block}
+  \begin{itemize}
+    \item Une époque : propagation avant $\rightarrow$ coût $\rightarrow$ rétropropagation $\rightarrow$ mise à jour ; répétée 1\,000 fois.
+    \item $\mathbf{1}[Z_1>0]$ : seuls les neurones ReLU actifs transmettent l'erreur ; $\eta$ règle la taille du pas.
+  \end{itemize}
+\end{frame}
+\note{(Dyna) La rétropropagation calcule comment chaque paramètre contribue à l'erreur. À la sortie, delta deux est l'écart entre la probabilité prédite et la vraie classe, ce qui donne les gradients de W2 et b2. On renvoie ensuite cet écart vers la couche cachée à travers W2, en ne gardant que les neurones ReLU actifs, ce qui donne les gradients de W1 et b1. Tous les gradients sont divisés par m, le nombre de billets. Puis la descente de gradient met à jour les quatre blocs simultanément, en retranchant éta fois le gradient. Un tour s'appelle une époque : propagation avant, coût, rétropropagation, mise à jour. Nous en faisons mille.}
+
+\section{Expériences}
+\begin{frame}{Protocole et évolution du coût d'entraînement}
+  {\small Cinq expériences : 4, 8 ou 16 neurones cachés $\times$ $\eta=0{,}01$ ou $0{,}1$ · 1\,000 époques · même partition · graines fixées · seuil de décision $p\geq0{,}5$.}
+  \begin{center}
+    \includegraphics[width=.9\linewidth,height=.62\textheight,keepaspectratio]{figures/courbes_cout.png}
+  \end{center}
+  \vspace{-0.25cm}
+  \centering\small Le coût baisse dans les cinq cas, bien plus vite avec $\eta=0{,}1$ ; avec $\eta=0{,}01$, plus de neurones accélèrent la baisse.
+\end{frame}
+\note{(Melissa) Passons aux expériences. Nous avons réalisé les cinq configurations imposées : 4, 8 ou 16 neurones, avec un taux d'apprentissage de 0,01 ou 0,1, pendant mille époques, sur la même partition et avec des initialisations fixées. Le seuil de décision est 0,5. Ce graphique montre le coût d'entraînement. Il baisse dans tous les cas, mais bien plus vite avec 0,1 : les deux courbes du bas sont proches de zéro vers 200 époques. Avec 0,01, plus de neurones accélèrent la baisse : le réseau à 4 neurones est encore vers 0,6 à la fin.}
+
+\begin{frame}{Effet du taux d'apprentissage et du nombre de neurones}
+  \begin{columns}[T,onlytextwidth]
+    \column{.54\textwidth}
+      \begin{block}{Taux d'apprentissage $\eta$}
+        8 neurones : F1 de 0,8514 à 0,9959\\
+        16 neurones : F1 de 0,9297 à 0,9919\\
+        {\small Plus grand, il accélère l'apprentissage mais peut le rendre instable.}
+      \end{block}
+      \vspace{0.15cm}
+      \begin{block}{Nombre de neurones ($\eta=0{,}01$)}
+        De 4 à 16 neurones : F1 de 0,6698 à 0,9297\\
+        {\small Plus de paramètres et de calcul (0,115 s $\rightarrow$ 0,191 s) ; le risque de surapprentissage n'est pas déduit du seul test.}
+      \end{block}
+    \column{.42\textwidth}
+      \centering{\small\textbf{F1 sur le test}}\\[2pt]
+      \begin{tikzpicture}[x=0.98cm,y=3.1cm]
+        \draw[Ink!50] (0,0)--(5.0,0);
+        \foreach \i/\v/\l/\c in {0/0.6698/{4·0,01}/Plum!55, 1/0.8514/{8·0,01}/Plum!55, 2/0.9297/{16·0,01}/Plum!55, 3/0.9959/{8·0,1}/Crimson, 4/0.9919/{16·0,1}/Crimson} {
+          \fill[\c] (\i+0.1,0) rectangle (\i+0.9,\v);
+          \node[font=\tiny,anchor=south] at (\i+0.5,\v) {\v};
+          \node[font=\tiny,anchor=north] at (\i+0.5,0) {\l};
+        }
+      \end{tikzpicture}\\[2pt]
+      {\scriptsize neurones $\cdot$ taux $\eta$}
+  \end{columns}
+\end{frame}
+\note{(Melissa) Concernant les hyperparamètres : à 8 neurones, passer de 0,01 à 0,1 fait monter le F1 de 0,85 à 0,996 ; à 16 neurones, de 0,93 à 0,99. Un taux plus grand accélère l'apprentissage mais peut le rendre instable ; ici, cela fonctionne pour ces configurations. Avec un taux de 0,01, passer de 4 à 16 neurones fait monter le F1 de 0,67 à 0,93. Plus de neurones, c'est plus de capacité mais plus de calcul, et un risque de surapprentissage que l'on ne peut pas déduire du seul test.}
+
+\begin{frame}{Matrices de confusion sur le jeu de test}
+  \begin{center}
+    \includegraphics[width=.95\linewidth,height=.66\textheight,keepaspectratio]{figures/matrices_confusion.png}
+  \end{center}
+  \vspace{-0.2cm}
+  \centering\small Lignes : classe réelle · Colonnes : classe prédite · Seuil : 0,5
+\end{frame}
+\note{(Melissa) Voici les matrices de confusion sur le test, lignes en classe réelle et colonnes en classe prédite. Le réseau à 4 neurones et 0,01 laisse passer 51 billets contrefaits. Les deux réseaux à 0,1 n'en laissent passer aucun, avec respectivement 1 et 2 faux positifs. Scikit-learn n'en laisse passer aucun non plus, avec 5 faux positifs.}
+
+\begin{frame}{Lire une matrice de confusion et les métriques}
+  \begin{columns}[T,onlytextwidth]
+    \column{.40\textwidth}
+      \centering{\small\textbf{Référence : 8 neurones, $\eta=0{,}01$}}\\[4pt]
+      \begin{tikzpicture}
+        \fill[Plum!85] (0,1.2) rectangle (1.6,2.4); \fill[Best] (1.6,1.2) rectangle (3.2,2.4);
+        \fill[Best] (0,0) rectangle (1.6,1.2); \fill[Plum!85] (1.6,0) rectangle (3.2,1.2);
+        \draw[Ink!50] (0,0) rectangle (3.2,2.4); \draw[Ink!50] (1.6,0)--(1.6,2.4); \draw[Ink!50] (0,1.2)--(3.2,1.2);
+        \node[white,font=\bfseries] at (.8,1.8) {132}; \node[font=\bfseries] at (2.4,1.8) {21};
+        \node[font=\bfseries] at (.8,.6) {16}; \node[white,font=\bfseries] at (2.4,.6) {106};
+        \node[font=\tiny,Ink] at (.8,1.4) {};
+        \node[font=\scriptsize] at (.8,2.65) {prédit 0}; \node[font=\scriptsize] at (2.4,2.65) {prédit 1};
+        \node[font=\scriptsize,rotate=90] at (-.3,1.8) {réel 0}; \node[font=\scriptsize,rotate=90] at (-.3,.6) {réel 1};
+      \end{tikzpicture}\\[3pt]
+      {\scriptsize diagonale : bonnes réponses (132 vrais négatifs, 106 vrais positifs)\\hors diagonale : 21 faux positifs, 16 faux négatifs}
+    \column{.56\textwidth}
+      \small
+      \begin{tabular}{@{}p{2.6cm}p{4.2cm}@{}}
+        \rowcolor{Plum}\hdr{Métrique} & \hdr{Calcul (référence)}\\
+        Exactitude & $(132+106)/275=0{,}8655$\\
+        \rowcolor{Pale}Précision & $106/(106+21)=0{,}8346$\\
+        Rappel (classe 1) & $106/(106+16)=0{,}8689$\\
+        \rowcolor{Pale}Spécificité (classe 0) & $132/(132+21)=0{,}8627$\\
+        F1 & 0,8514\\
+        \rowcolor{Pale}Erreur & $37/275=13{,}45\,\%$\\
+      \end{tabular}\\[4pt]
+      {\footnotesize L'exactitude seule peut masquer un mauvais résultat sur une classe : précision, rappel et F1 montrent le type d'erreurs.}
+  \end{columns}
+\end{frame}
+\note{(Melissa) Pour lire une matrice, prenons le modèle de référence à 8 neurones et 0,01. La diagonale contient les bonnes réponses : 132 vrais négatifs et 106 vrais positifs. Hors diagonale : 21 faux positifs et 16 faux négatifs. L'exactitude vaut 238 sur 275, soit 0,8655. La précision est 106 sur 127 : quand on annonce contrefait, on a raison dans 83 pour cent des cas. Le rappel est 106 sur 122, soit 0,8689. Le F1 combine les deux. L'exactitude seule peut masquer une classe mal reconnue, d'où l'intérêt de ces métriques.}
+
+\section{Résultats}
+\begin{frame}{Résultats et comparaison avec Scikit-learn}
+  \centering
+  {\scriptsize
+  \begin{tabular}{l|r|r|r|r}
+    \toprule
+    \rowcolor{Plum}\hdr{Modèle} & \hdr{Exactitude} & \hdr{Précision} & \hdr{Rappel} & \hdr{F1}\\
+    \midrule
+    Manuel, 4, $\eta=0,01$ & 0,7455 & 0,7889 & 0,5820 & 0,6698\\
+    Manuel, 8, $\eta=0,01$ & 0,8655 & 0,8346 & 0,8689 & 0,8514\\
+    Manuel, 16, $\eta=0,01$ & 0,9345 & 0,8881 & 0,9754 & 0,9297\\
+    \rowcolor{Best}Manuel, 8, $\eta=0,1$ & \textbf{0,9964} & 0,9919 & 1,0000 & \textbf{0,9959}\\
+    Manuel, 16, $\eta=0,1$ & 0,9927 & 0,9839 & 1,0000 & 0,9919\\
+    Scikit-learn (8, Adam) & 0,9818 & 0,9606 & 1,0000 & 0,9799\\
+    \bottomrule
+  \end{tabular}}
+  \vspace{0.15cm}
+  \begin{columns}[T,onlytextwidth]
+    \column{.54\textwidth}
+      \small
+      \begin{itemize}
+        \item Meilleur F1 manuel : 8 neurones, $\eta=0{,}1$ (0,9959 ; erreur 0,36\,\%).
+        \item Scikit-learn : ReLU, Adam, arrêt après 336 itérations ; matrice $\begin{bmatrix}148&5\\0&122\end{bmatrix}$.
+        \item Temps : 0,144 s (manuel) contre 0,362 s (sklearn).
+      \end{itemize}
+    \column{.42\textwidth}
+      \begin{alertblock}{Lecture prudente}
+        \small Optimiseur différent (Adam contre descente batch), temps dépendants de la machine, et meilleur essai choisi sur le test : classement descriptif.
+      \end{alertblock}
+  \end{columns}
+\end{frame}
+\note{(Melissa) Voici les résultats sur le test. Le meilleur F1 parmi nos cinq essais est 0,9959, pour 8 neurones et un taux de 0,1 : une seule erreur sur 275, soit 0,36 pour cent. Nous avons comparé à Scikit-learn, avec 8 neurones, ReLU et Adam, qui s'arrête après 336 itérations : F1 de 0,9799. Notre réseau est un peu meilleur et plus rapide ici, 0,14 seconde contre 0,36, mais cette comparaison est prudente : l'optimiseur n'est pas le même, Adam contre descente de gradient batch, et les temps dépendent de la machine. Enfin, le meilleur essai a été choisi sur le test : le classement est descriptif.}
+
+\begin{frame}{Généralisation et surapprentissage}
+  \begin{columns}[T,onlytextwidth]
+    \column{.46\textwidth}
+      \centering{\small\textbf{Schéma illustratif}}\\[2pt]
+      \begin{tikzpicture}[x=0.5cm,y=0.45cm]
+        \draw[->,Ink!60] (0,0)--(6.3,0) node[right,font=\scriptsize] {époques};
+        \draw[->,Ink!60] (0,0)--(0,4.6) node[above,font=\scriptsize] {perte};
+        \draw[Plum,very thick,domain=0.2:6,samples=40,smooth] plot (\x,{0.4+3.8*exp(-0.55*\x)});
+        \draw[Crimson,very thick,domain=0.2:6,samples=40,smooth] plot (\x,{0.9+3.3*exp(-0.8*\x)+0.07*(\x-2)*(\x-2)*(\x>2)*2});
+        \node[Plum,font=\scriptsize,anchor=west] at (1.6,0.5) {entraînement};
+        \node[Crimson,font=\scriptsize,anchor=east] at (5.9,3.7) {validation};
+      \end{tikzpicture}\\[2pt]
+      {\scriptsize Un écart qui se creuse signale un surapprentissage.}
+    \column{.50\textwidth}
+      \begin{block}{Comment l'améliorer}
+        \begin{itemize}\small
+          \item validation croisée
+          \item régularisation
+          \item arrêt anticipé contrôlé par validation
+          \item davantage de données pertinentes
+          \item architecture plus petite
+        \end{itemize}
+      \end{block}
+  \end{columns}
+  \vspace{0.1cm}
+  \begin{alertblock}{Notre limite}
+    Le projet n'a pas de jeu de validation : on ne peut pas conclure si un modèle surapprend. Le test final ne doit pas servir à choisir les réglages.
+  \end{alertblock}
+\end{frame}
+\note{(Melissa) Pour détecter un surapprentissage, il faut un jeu de validation : si la perte d'entraînement baisse alors que celle de validation remonte, l'écart se creuse. Notre projet n'a pas de validation, donc nous ne pouvons pas conclure pour nos modèles. Pour mieux généraliser : validation croisée, régularisation, arrêt anticipé contrôlé par validation, davantage de données ou un réseau plus petit. Et le test final ne doit pas servir à choisir les réglages.}
+
+\begin{frame}{Ce qu'il faut retenir}
+  \centering
+  \begin{tikzpicture}
+    \statcard{0}{0,9959}{F1 test du meilleur essai manuel (8 neurones, $\eta=0,1$)}
+    \statcard{1}{0,36\,\%}{taux d'erreur de ce même modèle}
+    \statcard{2}{0,9799}{F1 de Scikit-learn (8 neurones, Adam)}
+  \end{tikzpicture}
+  \vspace{0.1cm}
+  \begin{itemize}\raggedright
+    \item Un taux $\eta=0,1$ accélère nettement la baisse du coût dans nos essais.
+    \item À $\eta=0,01$, passer de 4 à 16 neurones améliore le F1 (0,6698 $\rightarrow$ 0,9297).
+    \item Le MLP manuel atteint un niveau comparable à Scikit-learn sur cette partition.
+  \end{itemize}
+  \begin{alertblock}{Limite}
+    Pas de validation séparée : le classement sur le test reste descriptif (pistes : validation croisée, arrêt anticipé).
+  \end{alertblock}
+  \vspace{0.05cm}
+  {\sffamily\bfseries\color{Plum}Merci de votre attention · Questions ?\par}
+\end{frame}
+\note{(Dyna et Melissa) Pour conclure : un taux de 0,1 accélère nettement l'apprentissage dans nos essais ; à petit taux, plus de neurones améliorent le F1, de 0,67 à 0,93 ; et notre réseau écrit à la main atteint un niveau comparable à Scikit-learn. La limite principale est l'absence de validation séparée. Merci de votre attention, nous sommes prêtes pour vos questions.}
+
+\appendix
+\section{Annexes}
+\begin{frame}{Annexes · pour répondre aux questions}
+  \begin{columns}[T,onlytextwidth]
+    \column{.48\textwidth}
+      \begin{itemize}
+        \item Les quatre variables et le rôle de la classe
+        \item Séparation en apprentissage et test
+        \item Standardisation et fuite de données
+        \item Les deux fonctions d'activation
+      \end{itemize}
+    \column{.48\textwidth}
+      \begin{itemize}
+        \item Rétropropagation
+        \item Descente de gradient : un tour d'entraînement
+        \item Comparaison détaillée avec Scikit-learn
+      \end{itemize}
+  \end{columns}
+\end{frame}
+\note{Ces diapositives de secours ne sont pas présentées : elles servent à répondre aux questions.}
+
+\begin{frame}{Les quatre variables et le rôle de la classe}
+  \begin{columns}[T,onlytextwidth]
+    \column{.50\textwidth}
+      \renewcommand{\arraystretch}{1.35}
+      \begin{tabular}{p{2.3cm}p{4.2cm}}
+        \rowcolor{Plum}\hdr{Variable} & \hdr{Ce qu'elle décrit}\\
+        variance & dispersion des valeurs mesurées sur l'image\\
+        \rowcolor{Pale}asymétrie (\textit{skewness}) & côté vers lequel la distribution penche\\
+        aplatissement (\textit{curtosis}) & distribution pointue ou aplatie\\
+        \rowcolor{Pale}entropie & degré de désordre dans l'image\\
+      \end{tabular}
+    \column{.46\textwidth}
+      \begin{block}{Pourquoi supervisée ?}
+        Chaque ligne a des mesures en entrée et une étiquette connue. Le modèle apprend la relation pour prédire de nouveaux billets.
+      \end{block}
+      \vspace{0.2cm}
+      \begin{alertblock}{La classe n'est pas une entrée}
+        La dernière colonne est la réponse : l'utiliser en entrée donnerait directement la solution.
+      \end{alertblock}
+  \end{columns}
+\end{frame}
+\note{Les quatre variables sont des statistiques calculées sur l'image du billet : la variance, l'asymétrie, l'aplatissement et l'entropie. Elles sont disponibles avant la prédiction, donc on peut s'en servir comme entrées. La cinquième colonne, la classe, est la réponse. Si on la mettait en entrée, le réseau n'aurait rien à apprendre, il lirait la solution. D'où l'apprentissage supervisé : des mesures, une étiquette, et on apprend le lien entre les deux.}
+
+\begin{frame}{Séparation en apprentissage et test}
+  \begin{center}
+    \large Données complètes \quad $\longrightarrow$ \quad séparation stratifiée 80/20
+  \end{center}
+  \vspace{0.1cm}
+  \begin{columns}[T,onlytextwidth]
+    \column{.47\textwidth}
+      \begin{block}{Entraînement · 80\,\%}
+        1\,097 observations\\
+        $X_{train}: (1097,4)$ \quad $y_{train}: (1097,)$
+      \end{block}
+      Le réseau ajuste ses poids et ses biais sur ces observations.
+    \column{.47\textwidth}
+      \begin{block}{Test · 20\,\%}
+        275 observations\\
+        $X_{test}: (275,4)$ \quad $y_{test}: (275,)$
+      \end{block}
+      Mis de côté : il sert à estimer la performance sur des exemples jamais vus.
+  \end{columns}
+  \vspace{0.2cm}
+  \begin{block}{Pourquoi « stratifiée » ?}
+    Les deux ensembles gardent les mêmes proportions de vrais et de faux billets (55,5\,\% / 44,5\,\%). Partition reproductible : \texttt{random\_state=42}.
+  \end{block}
+\end{frame}
+\note{On coupe les données en deux. 80 pour cent, soit 1097 billets, servent à entraîner : c'est là que le réseau règle ses valeurs. 20 pour cent, soit 275 billets, sont mis de côté pour tester : ce sont des billets que le réseau n'a jamais vus, donc on mesure vraiment s'il généralise. La séparation est stratifiée : on garde la même proportion de vrais et de faux billets des deux côtés. Et elle est reproductible grâce à un nombre fixé, 42.}
+
+\begin{frame}{Standardisation et fuite de données}
+  \begin{columns}[T,onlytextwidth]
+    \column{.52\textwidth}
+      \begin{block}{Pourquoi standardiser ?}
+        Les variables n'ont pas les mêmes échelles (la \textit{skewness} va d'environ $-14$ à $13$, l'entropie d'environ $-8$ à $2$). Les mettre sur une échelle comparable facilite l'optimisation par gradient.
+      \end{block}
+      \begin{center}$\displaystyle z=\frac{x-\mu_{train}}{\sigma_{train}}$\end{center}
+    \column{.44\textwidth}
+      \begin{center}
+      \begin{tikzpicture}[node distance=.7cm]
+        \node[rounded corners=3pt,draw=Plum,fill=Pale,text width=3.6cm,align=center,font=\small] (a) at (0,1.5) {Calculer $\mu$ et $\sigma$ sur $X_{train}$ \textbf{seulement}};
+        \node[rounded corners=3pt,draw=Plum,fill=Pale,text width=3.6cm,align=center,font=\small] (b) at (0,0) {Appliquer à $X_{train}$ et à $X_{test}$};
+        \draw[->,thick,Crimson] (a) -- (b);
+      \end{tikzpicture}
+      \end{center}
+  \end{columns}
+  \begin{alertblock}{Éviter la fuite de données}
+    Ajuster le \texttt{StandardScaler} sur toutes les données ferait passer des informations du test dans le prétraitement : l'évaluation ne serait plus indépendante.
+  \end{alertblock}
+\end{frame}
+\note{Les mesures n'ont pas les mêmes ordres de grandeur. Par exemple l'asymétrie va d'environ moins quatorze à treize, et l'entropie d'environ moins huit à deux. On les ramène à une échelle comparable : on enlève la moyenne et on divise par l'écart-type. Ça aide la descente de gradient. Point clé : la moyenne et l'écart-type sont calculés seulement sur l'entraînement, puis appliqués aux deux ensembles. Sinon, le test influencerait le prétraitement, et le résultat serait trop beau. On appelle ça une fuite de données.}
+
+\begin{frame}{Les deux fonctions d'activation}
+  \begin{columns}[T,onlytextwidth]
+    \column{.48\textwidth}
+      \centering\textbf{\color{Plum}ReLU} (couche cachée)
+      \vspace{0.1cm}
+
+      \begin{tikzpicture}[x=0.55cm,y=0.5cm]
+        \draw[->,Ink!60] (-4.3,0)--(4.5,0) node[right,font=\scriptsize] {$z$};
+        \draw[->,Ink!60] (0,-0.3)--(0,4.6);
+        \draw[Crimson,very thick] (-4,0)--(0,0)--(4,4);
+        \node[font=\scriptsize] at (-3.4,-0.55) {$-4$}; \node[font=\scriptsize] at (3.6,-0.55) {$4$};
+      \end{tikzpicture}
+
+      \small $\operatorname{ReLU}(z)=\max(0,z)$\\
+      Garde les valeurs positives, met les négatives à 0 : c'est ce qui rend le réseau non linéaire.
+    \column{.48\textwidth}
+      \centering\textbf{\color{Plum}Sigmoïde} (sortie)
+      \vspace{0.1cm}
+
+      \begin{tikzpicture}[x=0.55cm,y=0.5cm]
+        \draw[->,Ink!60] (-4.3,0)--(4.5,0) node[right,font=\scriptsize] {$z$};
+        \draw[->,Ink!60] (0,-0.3)--(0,4.6);
+        \draw[dashed,Ink!40] (-4,4)--(4,4); \draw[dashed,Ink!40] (-4,2)--(4,2);
+        \draw[Plum,very thick,domain=-4:4,samples=60,smooth] plot (\x, {4/(1+exp(-1.6*\x))});
+        \node[font=\scriptsize,anchor=east] at (-4.1,4) {1}; \node[font=\scriptsize,anchor=east] at (-4.1,2) {0,5};
+      \end{tikzpicture}
+
+      \small $\sigma(z)=\dfrac{1}{1+e^{-z}}$\\
+      Donne un nombre entre 0 et 1 : la probabilité d'être un faux billet (classe 1).
+  \end{columns}
+\end{frame}
+\note{Deux fonctions simples. ReLU, au milieu : si la valeur est positive, on la garde, sinon on met zéro. Sans ça, le réseau ne ferait que des calculs linéaires et ne saurait pas apprendre de relations plus complexes. Sigmoïde, à la sortie : elle écrase n'importe quel nombre entre zéro et un, donc on peut la lire comme une probabilité. Au-dessus de 0,5, on dira faux billet.}
+
+\begin{frame}{Rétropropagation : renvoyer l'erreur en arrière}
+  \begin{columns}[T,onlytextwidth]
+    \column{.48\textwidth}
+      \begin{block}{Couche de sortie}
+        \vspace{-0.3cm}
+        \begin{align*}
+          \delta_2 &= \hat Y-Y\\
+          \frac{\partial J}{\partial W_2} &= \frac{H^T\delta_2}{m}\\
+          \frac{\partial J}{\partial b_2} &= \frac{1}{m}\sum_{i}\delta_2^{(i)}
+        \end{align*}
+      \end{block}
+    \column{.48\textwidth}
+      \begin{block}{Couche cachée}
+        \vspace{-0.3cm}
+        \begin{align*}
+          \delta_1 &= (\delta_2W_2^T)\odot\mathbf{1}[Z_1>0]\\
+          \frac{\partial J}{\partial W_1} &= \frac{X^T\delta_1}{m}\\
+          \frac{\partial J}{\partial b_1} &= \frac{1}{m}\sum_{i}\delta_1^{(i)}
+        \end{align*}
+      \end{block}
+  \end{columns}
+  \vspace{0.2cm}
+  \begin{itemize}
+    \item On part de la sortie : $\delta_2$ est l'écart entre la probabilité prédite et la vraie classe.
+    \item Cet écart est renvoyé vers la couche cachée à travers $W_2$.
+    \item $\mathbf{1}[Z_1>0]$ : seuls les neurones ReLU actifs transmettent l'erreur.
+  \end{itemize}
+\end{frame}
+\note{La rétropropagation répond à une question : comment chaque valeur du réseau a-t-elle contribué à l'erreur ? On commence à la sortie. Delta deux, c'est simplement la probabilité prédite moins la vraie classe. Avec ça, on obtient les gradients de la deuxième couche. Ensuite, on renvoie l'erreur vers le milieu en passant par la matrice de poids, mais seulement pour les neurones ReLU qui étaient actifs, les autres sont à zéro. Et on obtient les gradients de la première couche. Chaque gradient est divisé par m, le nombre de billets, pour faire une moyenne.}
+
+\begin{frame}{Descente de gradient : un tour d'entraînement}
+  \begin{columns}[T,onlytextwidth]
+    \column{.50\textwidth}
+      \begin{center}
+      \begin{tikzpicture}[>=stealth]
+        \node[circle,draw=Plum,fill=Pale,minimum size=1.3cm,align=center,font=\scriptsize] (a) at (0,1.8) {1. Propagation\\avant};
+        \node[circle,draw=Plum,fill=Pale,minimum size=1.3cm,align=center,font=\scriptsize] (b) at (3,1.8) {2. Coût\\$J$};
+        \node[circle,draw=Plum,fill=Pale,minimum size=1.3cm,align=center,font=\scriptsize] (c) at (3,0) {3. Rétro-\\propagation};
+        \node[circle,draw=Crimson,fill=Best,minimum size=1.3cm,align=center,font=\scriptsize] (d) at (0,0) {4. Mise\\à jour};
+        \draw[->,thick,Crimson] (a)--(b); \draw[->,thick,Crimson] (b)--(c); \draw[->,thick,Crimson] (c)--(d); \draw[->,thick,Crimson] (d)--(a);
+      \end{tikzpicture}
+
+      {\scriptsize Ce tour est répété pendant 1\,000 époques.}
+      \end{center}
+    \column{.46\textwidth}
+      \begin{block}{Mise à jour}
+        \vspace{-0.3cm}
+        \begin{align*}
+          W_1 &\leftarrow W_1-\eta\,\partial J/\partial W_1\\
+          b_1 &\leftarrow b_1-\eta\,\partial J/\partial b_1\\
+          W_2 &\leftarrow W_2-\eta\,\partial J/\partial W_2\\
+          b_2 &\leftarrow b_2-\eta\,\partial J/\partial b_2
+        \end{align*}
+      \end{block}
+  \end{columns}
+  \begin{itemize}\small
+    \item Gradients calculés avec les mêmes paramètres, puis mise à jour des quatre blocs \textbf{en même temps}.
+    \item Le taux $\eta$ règle la taille du pas ; le coût est enregistré à chaque époque.
+  \end{itemize}
+\end{frame}
+\note{Voilà un tour d'entraînement, qu'on appelle une époque. Un : on calcule les prédictions. Deux : on mesure le coût. Trois : on calcule les gradients avec la rétropropagation. Quatre : on corrige les valeurs en faisant un petit pas dans le sens qui diminue l'erreur. La taille du pas, c'est le taux d'apprentissage, éta. On calcule tous les gradients avant de modifier quoi que ce soit, puis on met à jour les quatre blocs en même temps. On répète mille fois, et on garde le coût à chaque époque pour tracer les courbes.}
+
+\begin{frame}{Comparaison avec Scikit-learn}
+  \begin{columns}[T,onlytextwidth]
+    \column{.48\textwidth}
+      \begin{block}{Modèle de bibliothèque}
+        \small\texttt{MLPClassifier}\\
+        \texttt{hidden\_layer\_sizes=(8,)}\\
+        \texttt{activation='relu'}, \texttt{solver='adam'}\\
+        \texttt{max\_iter=1000}, \texttt{random\_state=42}\\[3pt]
+        Arrêt après 336 itérations.
+      \end{block}
+      \vspace{0.1cm}
+      \small Exactitude 0,9818 · précision 0,9606\\ rappel 1,0000 · F1 0,9799\\
+      Matrice : $\begin{bmatrix}148&5\\0&122\end{bmatrix}$
+    \column{.48\textwidth}
+      \begin{block}{Temps d'entraînement}
+        Scikit-learn : 0,361653 s\\
+        MLP manuel (8, $\eta=0{,}1$) : 0,143930 s\\
+        {\small Dépend de la machine et de sa charge.}
+      \end{block}
+      \vspace{0.1cm}
+      \begin{alertblock}{Comparaison prudente}
+        Les deux n'utilisent ni le même optimiseur (Adam contre descente de gradient batch) ni le même nombre d'itérations : on n'isole pas l'effet d'un seul choix.
+      \end{alertblock}
+  \end{columns}
+\end{frame}
+\note{On a comparé avec la bibliothèque Scikit-learn, avec un réseau à 8 neurones, l'optimiseur Adam, et mille itérations au maximum. Il s'est arrêté après 336 itérations. Il obtient 0,98 d'exactitude et un F1 de 0,98, avec 5 vrais billets pris pour des faux. Notre réseau manuel à 8 neurones avec 0,1 fait un peu mieux sur ce test, et il est plus rapide sur cette machine. Mais attention : l'optimiseur n'est pas le même, Adam contre la descente de gradient simple, donc on ne peut pas dire que c'est seulement notre code qui est meilleur.}
+
+
+\end{document}
